@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Orin Image Feed</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#222;background:#fff;font:14px Arial,sans-serif}header{position:sticky;top:0;z-index:10;background:#f5f5f5;border-bottom:1px solid #aaa;padding:8px;display:grid;gap:6px}h1{font-size:16px;font-weight:normal;margin:0}.controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}button{font:inherit;padding:7px 3px;border:1px solid #aaa;background:#eee;color:#222;border-radius:2px;min-height:36px}button:disabled{opacity:.5}#status{font-size:12px;color:#555;overflow-wrap:anywhere}#empty{text-align:center;color:#666}#feed{margin:0;padding:0;line-height:0}#feed img{display:block;width:100%;height:auto;aspect-ratio:auto 1/1;margin:0;padding:0;border:0;background:#eee}@media(max-width:650px){.controls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<header><h1>Orin Image Feed</h1><div class="controls"><button id="startPoll" disabled>Start Polling</button><button id="stopPoll" disabled>Stop Polling</button><button id="startApp" disabled>Start Application</button><button id="stopApp" disabled>Stop Application</button><button id="delete" disabled>Delete Local Images</button><button id="clear" disabled>Clear Feed</button></div><div id="status" role="status">Connecting...</div></header>
+<p id="empty">Press Start Polling</p><div id="feed"></div>
+<script>
+'use strict';
+const cloud={"url": "https://fiyhpspswuhmasigpyji.supabase.co", "key": "sb_publishable_5nHIA2eFZ14qIvDDd1ObAg_jwEVXmsS", "email": "orin-viewer-5ba28f0dbe388a3d@example.com"}, POLL_MS=2000, PAGE_SIZE=1000;
+const $=id=>document.getElementById(id), nodes=new Map();
+const scope='orin:'+ (cloud?.url||'unconfigured')+':'+(cloud?.email||'');
+const params=new URLSearchParams(location.hash.slice(1));
+let token=params.get('token')||sessionStorage.getItem(scope+':token')||'';
+if(params.has('token')){sessionStorage.setItem(scope+':token',token);history.replaceState(null,'',location.pathname+location.search);}
+let session=null,expiry=0,authPromise=null,authOK=false,authFatal=false,authRetry=0;
+let polling=false,pollBusy=false,controlBusy=false,statusBusy=false,epoch=0,controller=null;
+let state=null,pollStatus='Polling stopped',message='',authMessage='';
+let cutoff=sessionStorage.getItem(scope+':cutoff')||'';
+function status(){const app=!state?.online?'Offline':state.running?'Running':'Stopped';$('status').textContent=`Application: ${app} | ${pollStatus}${state?.phase==='queued'||state?.phase==='running'?' | Command pending':''}${state?.message?' | '+state.message:''}${message?' | '+message:''}${authMessage?' | '+authMessage:''}`;}
+function buttons(){const ready=authOK&&!controlBusy,online=ready&&state?.online,free=online&&!['queued','running'].includes(state.phase);$('startPoll').disabled=!ready||polling;$('stopPoll').disabled=!polling;$('startApp').disabled=!free||state.running;$('stopApp').disabled=!free||!state.running;$('delete').disabled=!free||state.running||!state.can_delete;$('clear').disabled=!ready;status();}
+function timeoutSignal(){return AbortSignal.timeout(15000);}
+async function auth(){
+ if(!cloud||!token){authFatal=true;throw Error('Open the complete private access link');}
+ if(authFatal)throw Error('Access link rejected; reopen correct link');
+ if(session&&Date.now()<expiry-60000)return session.access_token;
+ if(authPromise)return authPromise;
+ if(Date.now()<authRetry)throw Error('Authentication retry pending');
+ authPromise=(async()=>{
+  const body=session?{refresh_token:session.refresh_token}:{email:cloud.email,password:token};
+  const grant=session?'refresh_token':'password';
+  const r=await fetch(cloud.url+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:cloud.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:timeoutSignal()});
+  if(!r.ok){if(session&&[400,401,403].includes(r.status)){session=null;}else if([400,401,403].includes(r.status)){authFatal=true;}authRetry=Date.now()+10000;throw Error('Authentication HTTP '+r.status);}
+  session=await r.json();expiry=Date.now()+session.expires_in*1000;authOK=true;authMessage='';return session.access_token;
+ })();
+ try{return await authPromise;}catch(e){authOK=false;authRetry=Date.now()+10000;throw e;}finally{authPromise=null;}
+}
+async function request(path,body,signal,retry=true){
+ const jwt=await auth();const r=await fetch(cloud.url+path,{method:'POST',headers:{apikey:cloud.key,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:signal||timeoutSignal()});
+ if(r.status===401&&retry){expiry=0;return request(path,body,signal,false);}
+ if(!r.ok){let detail='';try{detail=(await r.json()).message||'';}catch(_){}throw Error('HTTP '+r.status+(detail?' '+detail:''));}
+ return r.json();
+}
+async function rpc(name,body={}){return request('/rest/v1/rpc/orin_'+name,body);}
+async function refreshControl(){if(statusBusy||controlBusy||authFatal)return;statusBusy=true;try{state=await rpc('status');authMessage='';}catch(e){state=null;authMessage=e.message;}finally{statusBusy=false;buttons();}}
+async function action(cmd){if(controlBusy)return;controlBusy=true;message='';buttons();try{await rpc('submit',{p_action:cmd});state={...state,phase:'queued'};message='Command submitted';}catch(e){message=e.message;}finally{controlBusy=false;buttons();refreshControl();}}
+async function list(signal){const all=[];for(let offset=0;;offset+=PAGE_SIZE){const rows=await request('/storage/v1/object/list/images',{prefix:'',limit:PAGE_SIZE,offset,sortBy:{column:'name',order:'asc'}},signal);if(!Array.isArray(rows))throw Error('Invalid storage list');all.push(...rows.filter(x=>x.id&&/\.(jpe?g|png|webp)$/i.test(x.name)));if(rows.length<PAGE_SIZE)return [...new Map(all.map(x=>[x.name,x])).values()];}}
+// Download only near-visible images, one at a time; release decoded data off-screen.
+const wanted=new Set(),queue=[];let imageBusy=false;
+const observer=new IntersectionObserver(entries=>{for(const e of entries){const img=e.target;if(e.isIntersecting){wanted.add(img);if(!img.hasAttribute('src')&&!queue.includes(img))queue.push(img);}else{wanted.delete(img);unload(img);}}pump();},{rootMargin:'100% 0px 100% 0px'});
+function unload(img){if(img.dataset.blob){URL.revokeObjectURL(img.dataset.blob);delete img.dataset.blob;}img.removeAttribute('src');}
+async function pump(){if(imageBusy)return;imageBusy=true;try{while(queue.length){const img=queue.shift();if(!wanted.has(img)||!img.isConnected||img.hasAttribute('src'))continue;try{const jwt=await auth();const r=await fetch(cloud.url+'/storage/v1/object/authenticated/images/'+encodeURIComponent(img.dataset.name),{headers:{apikey:cloud.key,Authorization:'Bearer '+jwt},signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error('Image HTTP '+r.status);const blob=await r.blob();if(!wanted.has(img)||!img.isConnected)continue;const url=URL.createObjectURL(blob);img.dataset.blob=url;img.src=url;try{await img.decode();if(img.naturalWidth&&img.naturalHeight){img.width=img.naturalWidth;img.height=img.naturalHeight;img.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;}}catch(e){unload(img);throw e;}if(!wanted.has(img)||!img.isConnected)unload(img);}catch(e){if(img.isConnected&&wanted.has(img))setTimeout(()=>{if(wanted.has(img)&&img.isConnected&&!queue.includes(img)){queue.push(img);pump();}},4000);}}}finally{imageBusy=false;}}
+function allowed(row){return !cutoff||!row.created_at||Date.parse(row.created_at)>Date.parse(cutoff);}
+function render(rows){let cursor=$('feed').firstElementChild;for(const row of rows){const name=row.name;if(!allowed(row))continue;let img=nodes.get(name);if(!img){img=document.createElement('img');img.alt='';img.width=4096;img.height=4096;img.decoding='async';img.dataset.name=name;nodes.set(name,img);observer.observe(img);}while(cursor&&cursor.dataset.name<name)cursor=cursor.nextElementSibling;if(img!==cursor)$('feed').insertBefore(img,cursor);cursor=img.nextElementSibling;} $('empty').hidden=nodes.size>0;}
+async function poll(){if(!polling||pollBusy||controlBusy)return;pollBusy=true;const version=epoch;controller=new AbortController();const timer=setTimeout(()=>controller?.abort(),30000);try{const rows=await list(controller.signal);if(polling&&version===epoch){render(rows);pollStatus='Polling';}}catch(e){if(polling&&version===epoch)pollStatus='Polling error: '+e.message;}finally{clearTimeout(timer);controller=null;pollBusy=false;buttons();}}
+function start(){polling=true;pollStatus='Polling';$('empty').textContent='Waiting for images...';buttons();poll();}
+function stop(){polling=false;epoch++;controller?.abort();pollStatus='Polling stopped';buttons();}
+async function clearFeed(){if(controlBusy)return;controlBusy=true;epoch++;controller?.abort();buttons();try{const s=await rpc('status');cutoff=s.server_time;sessionStorage.setItem(scope+':cutoff',cutoff);for(const img of nodes.values()){observer.unobserve(img);wanted.delete(img);unload(img);}queue.length=0;nodes.clear();$('feed').replaceChildren();$('empty').hidden=false;$('empty').textContent='Waiting for new images...';window.scrollTo(0,0);message='Feed cleared (this browser only)';}catch(e){message='Clear failed: '+e.message;}finally{controlBusy=false;buttons();}}
+$('startPoll').onclick=start;$('stopPoll').onclick=stop;$('startApp').onclick=()=>action('start');$('stopApp').onclick=()=>action('stop');$('delete').onclick=()=>{if(confirm('Permanently delete generated image files from the configured Orin folder? Cloud copies remain.'))action('delete');};$('clear').onclick=clearFeed;
+setInterval(poll,POLL_MS);setInterval(refreshControl,POLL_MS);buttons();refreshControl();
+</script></body></html>
