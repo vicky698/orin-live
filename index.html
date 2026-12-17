@@ -81,7 +81,42 @@ function park(img){
  while(warmBytes>WARM_LIMIT&&warm.size)unload(warm.keys().next().value);
 }
 let followTarget=null,lastFollowed=null,followTimer=0,followFrame=0;
-const FOLLOW_DELAY=300,FOLLOW_DURATION=950;
+// Orin capture cadence is about six seconds per image. A rolling median of
+// recent capture timestamps adjusts the glide while preserving a short pause.
+const FOLLOW_DELAY=300,DEFAULT_FRAME_INTERVAL=6000,FOLLOW_FRACTION=.94;
+const MIN_GLIDE=1800,MAX_GLIDE=10000;
+function captureTime(img){
+ const m=/^(\d{18,20})_/.exec(img.dataset.name||'');
+ if(m)return Number(m[1])/1e6; // Orin filename contains nanosecond mtime
+ return Date.parse(img.dataset.createdAt||'');
+}
+function frameInterval(target){
+ const samples=[];let newer=target;
+ for(let i=0;i<7&&newer?.previousElementSibling;i++){
+  const older=newer.previousElementSibling;
+  const delta=captureTime(newer)-captureTime(older);
+  if(Number.isFinite(delta)&&delta>=1000&&delta<=30000)samples.push(delta);
+  newer=older;
+ }
+ if(!samples.length)return DEFAULT_FRAME_INTERVAL;
+ samples.sort((a,b)=>a-b);
+ const m=Math.floor(samples.length/2);
+ return samples.length%2?samples[m]:(samples[m-1]+samples[m])/2;
+}
+function glideDuration(target){
+ const normal=frameInterval(target)*FOLLOW_FRACTION-FOLLOW_DELAY;
+ // If several new frames are waiting, catch up gently rather than skipping them.
+ let behind=0;
+ for(let img=target.nextElementSibling;img&&behind<5;img=img.nextElementSibling)behind++;
+ return Math.max(MIN_GLIDE,Math.min(MAX_GLIDE,normal/(1+.15*Math.max(0,behind-1))));
+}
+function glideProgress(t){
+ // Nearly constant velocity, with soft acceleration/deceleration only at ends.
+ const ramp=.08,scale=1-ramp;
+ if(t<ramp)return t*t/(2*ramp*scale);
+ if(t>1-ramp)return 1-(1-t)*(1-t)/(2*ramp*scale);
+ return (t-ramp/2)/scale;
+}
 const needed=img=>wanted.has(img)||followPins.has(img);
 const readyImage=img=>img.dataset.ready==='1'&&img.hasAttribute('src')&&img.naturalWidth>0;
 function enqueue(img,priority=false){
@@ -188,19 +223,19 @@ function checkFollow(){
   if(![...followPins].every(readyImage)){pump();return;}
   const from=window.scrollY,to=followDestination(target);
   const preparedTop=Math.min(...[...followPins].map(img=>window.scrollY+img.getBoundingClientRect().top));
-  // Large historical catch-up: do not sweep across unloaded ancient images.
-  // For nearby new images, animate slowly across the prepared content.
-  if(Math.abs(to-from)>window.innerHeight*2||
-     from+window.innerHeight<preparedTop-2||
+  // Catch up directly only for initial history, manual movement far away,
+  // or reduced motion. A live adjacent image gets a slow glide even if tall.
+  const initialCatchUp=!lastFollowed?.isConnected&&Math.abs(to-from)>window.innerHeight*2;
+  if(Math.abs(to-from)<2||initialCatchUp||from+window.innerHeight<preparedTop-2||
      window.matchMedia('(prefers-reduced-motion: reduce)').matches){
    window.scrollTo(0,to);finishFollow(target);return;
   }
   document.documentElement.classList.add('auto-moving');
-  const began=performance.now();
+  const began=performance.now(),duration=glideDuration(target);
   const step=now=>{
    if(!validFollow()||followTarget!==target){cancelFollow();return;}
-   const t=Math.min(1,(now-began)/FOLLOW_DURATION);
-   const eased=t*t*(3-2*t);
+   const t=Math.min(1,(now-began)/duration);
+   const eased=glideProgress(t);
    window.scrollTo(0,from+(followDestination(target)-from)*eased);
    if(t<1)followFrame=requestAnimationFrame(step);else finishFollow(target);
   };
@@ -215,14 +250,18 @@ function followLatest(force=false){
  if(followTarget?.isConnected)return; // finish the current glide before the next
  if(followTarget)cancelFollow();
  if(latest===lastFollowed)return;
- followTarget=latest;pinViewport();checkFollow();pump();status();
+ // After initial history, follow each new image in order rather than
+ // coalescing a backlog into a single jump.
+ followTarget=lastFollowed?.isConnected&&lastFollowed.nextElementSibling
+  ?lastFollowed.nextElementSibling:latest;
+ pinViewport();checkFollow();pump();status();
 }
 $('follow').checked=sessionStorage.getItem(scope+':follow')!=='off';
 $('follow').onchange=()=>{
  sessionStorage.setItem(scope+':follow',$('follow').checked?'on':'off');
  if($('follow').checked)followLatest(true);else{cancelFollow(true);status();}
 };
-function render(rows){let added=false;const present=new Set(rows.filter(allowed).map(x=>x.name));for(const [name,img] of nodes){if(!present.has(name)){observer.unobserve(img);wanted.delete(img);unload(img);cacheDrop(name);img.remove();nodes.delete(name);}}let cursor=$('feed').firstElementChild;for(const row of rows){const name=row.name;if(!allowed(row))continue;let img=nodes.get(name);if(!img){added=true;img=document.createElement('img');img.alt='';img.width=4096;img.height=4096;img.decoding='async';img.dataset.name=name;nodes.set(name,img);observer.observe(img);}while(cursor&&cursor.dataset.name<name)cursor=cursor.nextElementSibling;if(img!==cursor)$('feed').insertBefore(img,cursor);cursor=img.nextElementSibling;} $('empty').hidden=nodes.size>0;if(followTarget&&!followTarget.isConnected)cancelFollow();if(added||!followTarget)followLatest();}
+function render(rows){let added=false;const present=new Set(rows.filter(allowed).map(x=>x.name));for(const [name,img] of nodes){if(!present.has(name)){observer.unobserve(img);wanted.delete(img);unload(img);cacheDrop(name);img.remove();nodes.delete(name);}}let cursor=$('feed').firstElementChild;for(const row of rows){const name=row.name;if(!allowed(row))continue;let img=nodes.get(name);if(!img){added=true;img=document.createElement('img');img.alt='';img.width=4096;img.height=4096;img.decoding='async';img.dataset.name=name;img.dataset.createdAt=row.created_at||'';nodes.set(name,img);observer.observe(img);}while(cursor&&cursor.dataset.name<name)cursor=cursor.nextElementSibling;if(img!==cursor)$('feed').insertBefore(img,cursor);cursor=img.nextElementSibling;} $('empty').hidden=nodes.size>0;if(followTarget&&!followTarget.isConnected)cancelFollow();if(added||!followTarget)followLatest();}
 async function poll(){if(!polling||pollBusy||controlBusy)return;pollBusy=true;const version=epoch;controller=new AbortController();const timer=setTimeout(()=>controller?.abort(),30000);try{const rows=await list(controller.signal);if(polling&&version===epoch){render(rows);pollStatus='Polling';}}catch(e){if(polling&&version===epoch)pollStatus='Polling error: '+e.message;}finally{clearTimeout(timer);controller=null;pollBusy=false;buttons();}}
 function start(){polling=true;pollStatus='Polling';$('empty').textContent='Waiting for images...';buttons();followLatest(true);poll();}
 function stop(){polling=false;cancelFollow(true);epoch++;controller?.abort();pollStatus='Polling stopped';buttons();}
