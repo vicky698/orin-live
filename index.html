@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Orin Image Feed</title>
 <style>
-:root{color-scheme:light;--navy:#142b45;--teal:#087f83;--ink:#20364b;--muted:#60758a;--line:#dce5ed;--red:#a93242}*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:var(--ink);font:14px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 3px 12px #142b4514}.brand{background:var(--navy);color:white;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}.brand small{color:#b9d0e1;font-size:11px}.follow{display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap;cursor:pointer}.follow input{accent-color:#22b8b2;width:18px;height:18px}.controls{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px}.group{display:flex;flex:1 1 auto;gap:6px;flex-wrap:wrap;align-items:center}.group-label{flex-basis:100%;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700}button{font:600 12px system-ui,sans-serif;padding:9px 11px;border:1px solid #cbd9e4;background:#f1f5f9;color:var(--navy);border-radius:6px;min-height:38px;cursor:pointer;flex:1}button.primary{background:var(--teal);border-color:var(--teal);color:white}button.danger{background:#fff3f3;border-color:#edc8ce;color:var(--red)}button:disabled{opacity:.42;cursor:not-allowed}button:not(:disabled):hover{filter:brightness(.94)}button:focus-visible,input:focus-visible{outline:3px solid #54b8ce;outline-offset:2px}.statusbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:#f4f7fa;border-top:1px solid var(--line);font-size:12px}.dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:none}.dot.online{background:#0b9b80}.dot.running{background:#0b9b80;box-shadow:0 0 0 3px #d0eee8}#status{flex:1;overflow-wrap:anywhere;color:#40566b}#count{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}#empty{text-align:center;color:var(--muted);padding:48px 12px;margin:0}#feed{margin:0;padding:0;line-height:0}#feed img{display:block;width:100%;height:auto;aspect-ratio:auto 1/1;margin:0;padding:0;border:0;background:#dce5ed} @media(max-width:650px){.brand{padding:10px 12px}.brand h1{font-size:16px}.controls{padding:8px;gap:8px}.group{flex:1 1 45%}.group:last-child{flex-basis:100%}button{padding:7px 5px;font-size:11px;min-height:36px}.statusbar{padding:7px 10px;font-size:11px}.brand small{display:none}}
+:root{color-scheme:light;--navy:#142b45;--teal:#087f83;--ink:#20364b;--muted:#60758a;--line:#dce5ed;--red:#a93242}*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:var(--ink);font:14px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 3px 12px #142b4514}.brand{background:var(--navy);color:white;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}.brand small{color:#b9d0e1;font-size:11px}.follow{display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap;cursor:pointer}.follow input{accent-color:#22b8b2;width:18px;height:18px}.controls{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px}.group{display:flex;flex:1 1 auto;gap:6px;flex-wrap:wrap;align-items:center}.group-label{flex-basis:100%;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700}button{font:600 12px system-ui,sans-serif;padding:9px 11px;border:1px solid #cbd9e4;background:#f1f5f9;color:var(--navy);border-radius:6px;min-height:38px;cursor:pointer;flex:1}button.primary{background:var(--teal);border-color:var(--teal);color:white}button.danger{background:#fff3f3;border-color:#edc8ce;color:var(--red)}button:disabled{opacity:.42;cursor:not-allowed}button:not(:disabled):hover{filter:brightness(.94)}button:focus-visible,input:focus-visible{outline:3px solid #54b8ce;outline-offset:2px}.statusbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:#f4f7fa;border-top:1px solid var(--line);font-size:12px}.dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:none}.dot.online{background:#0b9b80}.dot.running{background:#0b9b80;box-shadow:0 0 0 3px #d0eee8}#status{flex:1;overflow-wrap:anywhere;color:#40566b}#count{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}#empty{text-align:center;color:var(--muted);padding:48px 12px;margin:0}html.auto-moving{overflow-anchor:none}#feed{margin:0;padding:0;line-height:0}#feed img{display:block;width:100%;height:auto;aspect-ratio:auto 1/1;margin:0;padding:0;border:0;background:#dce5ed} @media(max-width:650px){.brand{padding:10px 12px}.brand h1{font-size:16px}.controls{padding:8px;gap:8px}.group{flex:1 1 45%}.group:last-child{flex-basis:100%}button{padding:7px 5px;font-size:11px;min-height:36px}.statusbar{padding:7px 10px;font-size:11px}.brand small{display:none}}
 </style></head><body>
 <header><div class="brand"><div><h1>Orin Image Feed</h1><small>REMOTE MONITORING &amp; CONTROL</small></div><label class="follow"><input id="follow" type="checkbox" checked> Auto-scroll</label></div><div class="controls"><div class="group"><span class="group-label">Image feed</span><button class="primary" id="startPoll" disabled>Start Polling</button><button id="stopPoll" disabled>Stop Polling</button><button id="clear" disabled>Clear Feed</button></div><div class="group"><span class="group-label">Application</span><button class="primary" id="startApp" disabled>Start Application</button><button id="stopApp" disabled>Stop Application</button></div><div class="group"><span class="group-label">Storage</span><button class="danger" id="delete" disabled>Delete Local Images</button><button class="danger" id="deleteCloud" disabled>Delete Cloud Images</button></div></div><div class="statusbar"><span id="dot" class="dot" aria-hidden="true"></span><div id="status" role="status">Connecting...</div><span id="count">0 images</span></div></header>
 <p id="empty">Press Start Polling</p><div id="feed"></div>
@@ -18,7 +18,7 @@ let polling=false,pollBusy=false,controlBusy=false,statusBusy=false,epoch=0,cont
 let state=null,pollStatus='Polling stopped',message='',authMessage='';
 let lastCloudClear=null;
 let cutoff=sessionStorage.getItem(scope+':cutoff')||'';
-function status(){$('dot').className='dot'+(state?.online?(state.running?' running':' online'):'');$('count').textContent=nodes.size+' image'+(nodes.size===1?'':'s');const app=!state?.online?'Offline':state.running?'Running':'Stopped';$('status').textContent=`Application: ${app} | ${pollStatus}${state?.phase==='queued'||state?.phase==='running'?' | Command pending':''}${state?.message?' | '+state.message:''}${message?' | '+message:''}${authMessage?' | '+authMessage:''}`;}
+function status(){$('dot').className='dot'+(state?.online?(state.running?' running':' online'):'');$('count').textContent=nodes.size+' image'+(nodes.size===1?'':'s');const app=!state?.online?'Offline':state.running?'Running':'Stopped';$('status').textContent=`Application: ${app} | ${pollStatus}${followTarget&&!followTimer&&!followFrame?' | Loading latest image…':''}${state?.phase==='queued'||state?.phase==='running'?' | Command pending':''}${state?.message?' | '+state.message:''}${message?' | '+message:''}${authMessage?' | '+authMessage:''}`;}
 function buttons(){const ready=authOK&&!controlBusy,online=ready&&state?.online,free=online&&!['queued','running'].includes(state.phase);$('startPoll').disabled=!ready||polling;$('stopPoll').disabled=!polling;$('startApp').disabled=!free||state.running;$('stopApp').disabled=!free||!state.running;$('delete').disabled=!free||state.running||!state.can_delete;$('deleteCloud').disabled=!free||state.running;$('clear').disabled=!ready;status();}
 function timeoutSignal(){return AbortSignal.timeout(15000);}
 async function auth(){
@@ -46,22 +46,188 @@ async function rpc(name,body={}){return request('/rest/v1/rpc/orin_'+name,body);
 async function refreshControl(){if(statusBusy||controlBusy||authFatal)return;statusBusy=true;try{state=await rpc('status');if(state.cloud_clear_id&&state.cloud_clear_id!==lastCloudClear){lastCloudClear=state.cloud_clear_id;epoch++;controller?.abort();resetDisplay();}authMessage='';}catch(e){state=null;authMessage=e.message;}finally{statusBusy=false;buttons();}}
 async function action(cmd){if(controlBusy)return;controlBusy=true;message='';buttons();try{await rpc('submit',{p_action:cmd});state={...state,phase:'queued'};message='Command submitted';}catch(e){message=e.message;}finally{controlBusy=false;buttons();refreshControl();}}
 async function list(signal){const all=[];for(let offset=0;;offset+=PAGE_SIZE){const rows=await request('/storage/v1/object/list/images',{prefix:'',limit:PAGE_SIZE,offset,sortBy:{column:'name',order:'asc'}},signal);if(!Array.isArray(rows))throw Error('Invalid storage list');all.push(...rows.filter(x=>x.id&&/\.(jpe?g|png|webp)$/i.test(x.name)));if(rows.length<PAGE_SIZE)return [...new Map(all.map(x=>[x.name,x])).values()];}}
-// Download only near-visible images, one at a time; release decoded data off-screen.
-const wanted=new Set(),queue=[];let imageBusy=false;
-const observer=new IntersectionObserver(entries=>{for(const e of entries){const img=e.target;if(e.isIntersecting){wanted.add(img);if(!img.hasAttribute('src')&&!queue.includes(img))queue.push(img);}else{wanted.delete(img);unload(img);}}pump();},{rootMargin:'100% 0px 100% 0px'});
-function unload(img){if(img.dataset.blob){URL.revokeObjectURL(img.dataset.blob);delete img.dataset.blob;}img.removeAttribute('src');}
-async function pump(){if(imageBusy)return;imageBusy=true;try{while(queue.length){const img=queue.shift();if(!wanted.has(img)||!img.isConnected||img.hasAttribute('src'))continue;try{const jwt=await auth();const r=await fetch(cloud.url+'/storage/v1/object/authenticated/images/'+encodeURIComponent(img.dataset.name),{headers:{apikey:cloud.key,Authorization:'Bearer '+jwt},signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error('Image HTTP '+r.status);const blob=await r.blob();if(!wanted.has(img)||!img.isConnected)continue;const url=URL.createObjectURL(blob);img.dataset.blob=url;img.src=url;try{await img.decode();if(img.naturalWidth&&img.naturalHeight){img.width=img.naturalWidth;img.height=img.naturalHeight;const ratio=img.naturalWidth+'/'+img.naturalHeight;if(img.style.aspectRatio!==ratio){const nearBottom=document.documentElement.scrollHeight-window.scrollY-window.innerHeight<100;img.style.aspectRatio=ratio;if(nearBottom)followLatest();}}}catch(e){unload(img);throw e;}if(!wanted.has(img)||!img.isConnected)unload(img);}catch(e){if(img.isConnected&&wanted.has(img))setTimeout(()=>{if(wanted.has(img)&&img.isConnected&&!queue.includes(img)){queue.push(img);pump();}},4000);}}}finally{imageBusy=false;}}
+// Download visible images and the current follow target, with bounded prefetch.
+const wanted=new Set(),queue=[],followPins=new Set();let imageBusy=false;
+// Keep a bounded private, in-tab JPEG cache and a small decoded-image warm set.
+// Visible/pinned images are never evicted just to meet these soft budgets.
+const jpegCache=new Map(),warm=new Map();
+const JPEG_CACHE_LIMIT=96*1024*1024,WARM_LIMIT=64*1024*1024;
+let jpegBytes=0,warmBytes=0;
+function cacheGet(name){
+ const blob=jpegCache.get(name);
+ if(blob){jpegCache.delete(name);jpegCache.set(name,blob);}
+ return blob;
+}
+function cacheDrop(name){
+ const blob=jpegCache.get(name);
+ if(blob){jpegBytes-=blob.size;jpegCache.delete(name);}
+}
+function cachePut(name,blob){
+ cacheDrop(name);
+ if(blob.size>JPEG_CACHE_LIMIT)return;
+ jpegCache.set(name,blob);jpegBytes+=blob.size;
+ while(jpegBytes>JPEG_CACHE_LIMIT)cacheDrop(jpegCache.keys().next().value);
+}
+function clearCaches(){jpegCache.clear();jpegBytes=0;warm.clear();warmBytes=0;}
+function warmDrop(img){
+ if(warm.has(img)){warmBytes-=warm.get(img);warm.delete(img);}
+}
+function park(img){
+ if(needed(img))return;
+ if(!img.isConnected){unload(img);return;}
+ if(!readyImage(img))return; // a decode in progress will park itself on completion
+ warmDrop(img);const bytes=img.naturalWidth*img.naturalHeight*4;
+ warm.set(img,bytes);warmBytes+=bytes;
+ while(warmBytes>WARM_LIMIT&&warm.size)unload(warm.keys().next().value);
+}
+let followTarget=null,lastFollowed=null,followTimer=0,followFrame=0;
+const FOLLOW_DELAY=300,FOLLOW_DURATION=950;
+const needed=img=>wanted.has(img)||followPins.has(img);
+const readyImage=img=>img.dataset.ready==='1'&&img.hasAttribute('src')&&img.naturalWidth>0;
+function enqueue(img,priority=false){
+ if(!img.isConnected||img.hasAttribute('src'))return;
+ const i=queue.indexOf(img);
+ if(i>=0){if(!priority)return;queue.splice(i,1);}
+ if(priority)queue.unshift(img);else queue.push(img);
+}
+const observer=new IntersectionObserver(entries=>{
+ for(const e of entries){
+  const img=e.target;
+  if(e.isIntersecting){wanted.add(img);warmDrop(img);enqueue(img);}
+  else{wanted.delete(img);if(!needed(img))park(img);}
+ }
+ pump();
+},{rootMargin:'100% 0px 100% 0px'});
+function unload(img){
+ warmDrop(img);
+ if(img.dataset.blob){URL.revokeObjectURL(img.dataset.blob);delete img.dataset.blob;}
+ delete img.dataset.ready;img.removeAttribute('src');
+}
+async function pump(){
+ if(imageBusy)return;
+ imageBusy=true;
+ try{
+  while(queue.length){
+   const img=queue.shift();
+   if(!needed(img)||!img.isConnected||img.hasAttribute('src'))continue;
+   try{
+    let blob=cacheGet(img.dataset.name);
+    if(!blob){
+     const jwt=await auth();
+     const r=await fetch(cloud.url+'/storage/v1/object/authenticated/images/'+encodeURIComponent(img.dataset.name),{headers:{apikey:cloud.key,Authorization:'Bearer '+jwt},cache:'no-store',signal:AbortSignal.timeout(60000)});
+     if(!r.ok)throw Error('Image HTTP '+r.status);
+     blob=await r.blob();
+     if(!img.isConnected)continue;
+     cachePut(img.dataset.name,blob);
+    }
+    if(!needed(img)||!img.isConnected)continue;
+    const url=URL.createObjectURL(blob);img.dataset.blob=url;img.src=url;
+    try{
+     await img.decode();
+     if(!img.naturalWidth||!img.naturalHeight)throw Error('Invalid image');
+     img.width=img.naturalWidth;img.height=img.naturalHeight;
+     img.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;
+     img.dataset.ready='1';
+    }catch(e){cacheDrop(img.dataset.name);unload(img);throw e;}
+    if(!needed(img)||!img.isConnected)park(img);
+    else checkFollow();
+   }catch(e){
+    if(img.isConnected&&needed(img))setTimeout(()=>{
+     if(needed(img)&&img.isConnected){enqueue(img,followPins.has(img));pump();}
+    },4000);
+   }
+  }
+ }finally{imageBusy=false;}
+}
 function allowed(row){return !cutoff||!row.created_at||Date.parse(row.created_at)>Date.parse(cutoff);}
-let followFrame=0;
-function followLatest(){if(!$('follow').checked||!polling||!nodes.size)return;cancelAnimationFrame(followFrame);followFrame=requestAnimationFrame(()=>{if($('follow').checked&&polling&&nodes.size)window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});});}
+function setPins(next){
+ for(const img of followPins)if(!next.has(img)){followPins.delete(img);if(!wanted.has(img))park(img);}
+ for(const img of next){followPins.add(img);warmDrop(img);}
+ // Prioritize the target, then its immediate predecessors.
+ for(const img of [...next].reverse())enqueue(img,true);
+}
+function cancelFollow(forget=false){
+ clearTimeout(followTimer);followTimer=0;
+ cancelAnimationFrame(followFrame);followFrame=0;
+ document.documentElement.classList.remove('auto-moving');
+ followTarget=null;setPins(new Set());
+ if(forget)lastFollowed=null;
+}
+function validFollow(){return polling&&$('follow').checked&&followTarget?.isConnected;}
+function pinViewport(){
+ if(!validFollow())return;
+ const next=new Set();let height=0,img=followTarget;
+ // Preload enough preceding content to cover the destination viewport, subject
+ // to a small memory bound. Recalculate after actual image dimensions arrive.
+ while(img&&next.size<6&&(height<window.innerHeight||next.size===0)){
+  next.add(img);height+=Math.max(1,img.getBoundingClientRect().height);
+  img=img.previousElementSibling;
+ }
+ setPins(next);
+}
+function followDestination(img){
+ const bottom=window.scrollY+img.getBoundingClientRect().bottom-window.innerHeight;
+ return Math.max(0,Math.min(document.documentElement.scrollHeight-window.innerHeight,bottom));
+}
+function finishFollow(target){
+ document.documentElement.classList.remove('auto-moving');
+ followFrame=0;followTimer=0;lastFollowed=target;followTarget=null;
+ // Keep this small decoded group pinned until the next target or user stops.
+ status();followLatest();
+}
+function checkFollow(){
+ if(!validFollow()||followTimer||followFrame)return;
+ pinViewport();
+ if(![...followPins].every(readyImage)){pump();return;}
+ // Decode has completed; yield a short time for painting and final layout.
+ const target=followTarget;
+ followTimer=setTimeout(()=>{
+  followTimer=0;
+  if(!validFollow()||followTarget!==target)return;
+  pinViewport();
+  if(![...followPins].every(readyImage)){pump();return;}
+  const from=window.scrollY,to=followDestination(target);
+  const preparedTop=Math.min(...[...followPins].map(img=>window.scrollY+img.getBoundingClientRect().top));
+  // Large historical catch-up: do not sweep across unloaded ancient images.
+  // For nearby new images, animate slowly across the prepared content.
+  if(Math.abs(to-from)>window.innerHeight*2||
+     from+window.innerHeight<preparedTop-2||
+     window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   window.scrollTo(0,to);finishFollow(target);return;
+  }
+  document.documentElement.classList.add('auto-moving');
+  const began=performance.now();
+  const step=now=>{
+   if(!validFollow()||followTarget!==target){cancelFollow();return;}
+   const t=Math.min(1,(now-began)/FOLLOW_DURATION);
+   const eased=t*t*(3-2*t);
+   window.scrollTo(0,from+(followDestination(target)-from)*eased);
+   if(t<1)followFrame=requestAnimationFrame(step);else finishFollow(target);
+  };
+  followFrame=requestAnimationFrame(step);
+ },FOLLOW_DELAY);
+}
+function followLatest(force=false){
+ if(!polling||!$('follow').checked)return;
+ const latest=$('feed').lastElementChild;
+ if(!latest)return;
+ if(force)lastFollowed=null;
+ if(followTarget?.isConnected)return; // finish the current glide before the next
+ if(followTarget)cancelFollow();
+ if(latest===lastFollowed)return;
+ followTarget=latest;pinViewport();checkFollow();pump();status();
+}
 $('follow').checked=sessionStorage.getItem(scope+':follow')!=='off';
-$('follow').onchange=()=>{sessionStorage.setItem(scope+':follow',$('follow').checked?'on':'off');if($('follow').checked)followLatest();};
-function render(rows){let added=false;const present=new Set(rows.filter(allowed).map(x=>x.name));for(const [name,img] of nodes){if(!present.has(name)){observer.unobserve(img);wanted.delete(img);unload(img);img.remove();nodes.delete(name);}}let cursor=$('feed').firstElementChild;for(const row of rows){const name=row.name;if(!allowed(row))continue;let img=nodes.get(name);if(!img){added=true;img=document.createElement('img');img.alt='';img.width=4096;img.height=4096;img.decoding='async';img.dataset.name=name;nodes.set(name,img);observer.observe(img);}while(cursor&&cursor.dataset.name<name)cursor=cursor.nextElementSibling;if(img!==cursor)$('feed').insertBefore(img,cursor);cursor=img.nextElementSibling;} $('empty').hidden=nodes.size>0;if(added)followLatest();}
+$('follow').onchange=()=>{
+ sessionStorage.setItem(scope+':follow',$('follow').checked?'on':'off');
+ if($('follow').checked)followLatest(true);else{cancelFollow(true);status();}
+};
+function render(rows){let added=false;const present=new Set(rows.filter(allowed).map(x=>x.name));for(const [name,img] of nodes){if(!present.has(name)){observer.unobserve(img);wanted.delete(img);unload(img);cacheDrop(name);img.remove();nodes.delete(name);}}let cursor=$('feed').firstElementChild;for(const row of rows){const name=row.name;if(!allowed(row))continue;let img=nodes.get(name);if(!img){added=true;img=document.createElement('img');img.alt='';img.width=4096;img.height=4096;img.decoding='async';img.dataset.name=name;nodes.set(name,img);observer.observe(img);}while(cursor&&cursor.dataset.name<name)cursor=cursor.nextElementSibling;if(img!==cursor)$('feed').insertBefore(img,cursor);cursor=img.nextElementSibling;} $('empty').hidden=nodes.size>0;if(followTarget&&!followTarget.isConnected)cancelFollow();if(added||!followTarget)followLatest();}
 async function poll(){if(!polling||pollBusy||controlBusy)return;pollBusy=true;const version=epoch;controller=new AbortController();const timer=setTimeout(()=>controller?.abort(),30000);try{const rows=await list(controller.signal);if(polling&&version===epoch){render(rows);pollStatus='Polling';}}catch(e){if(polling&&version===epoch)pollStatus='Polling error: '+e.message;}finally{clearTimeout(timer);controller=null;pollBusy=false;buttons();}}
-function start(){polling=true;pollStatus='Polling';$('empty').textContent='Waiting for images...';buttons();poll();}
-function stop(){polling=false;epoch++;controller?.abort();pollStatus='Polling stopped';buttons();}
-function resetDisplay(){for(const img of nodes.values()){observer.unobserve(img);wanted.delete(img);unload(img);}queue.length=0;nodes.clear();$('feed').replaceChildren();$('empty').hidden=false;$('empty').textContent='Waiting for new images...';window.scrollTo(0,0);}
-async function clearFeed(){if(controlBusy)return;controlBusy=true;epoch++;controller?.abort();buttons();try{const s=await rpc('status');cutoff=s.server_time;sessionStorage.setItem(scope+':cutoff',cutoff);for(const img of nodes.values()){observer.unobserve(img);wanted.delete(img);unload(img);}queue.length=0;nodes.clear();$('feed').replaceChildren();$('empty').hidden=false;$('empty').textContent='Waiting for new images...';window.scrollTo(0,0);message='Feed cleared (this browser only)';}catch(e){message='Clear failed: '+e.message;}finally{controlBusy=false;buttons();}}
+function start(){polling=true;pollStatus='Polling';$('empty').textContent='Waiting for images...';buttons();followLatest(true);poll();}
+function stop(){polling=false;cancelFollow(true);epoch++;controller?.abort();pollStatus='Polling stopped';buttons();}
+function resetDisplay(){cancelFollow(true);for(const img of nodes.values()){observer.unobserve(img);wanted.delete(img);unload(img);}queue.length=0;nodes.clear();clearCaches();$('feed').replaceChildren();$('empty').hidden=false;$('empty').textContent='Waiting for new images...';window.scrollTo(0,0);}
+async function clearFeed(){if(controlBusy)return;controlBusy=true;epoch++;controller?.abort();buttons();try{const s=await rpc('status');cutoff=s.server_time;sessionStorage.setItem(scope+':cutoff',cutoff);resetDisplay();message='Feed cleared (this browser only)';}catch(e){message='Clear failed: '+e.message;}finally{controlBusy=false;buttons();}}
 $('startPoll').onclick=start;$('stopPoll').onclick=stop;$('startApp').onclick=()=>action('start');$('stopApp').onclick=()=>action('stop');$('delete').onclick=()=>{if(confirm('Permanently delete generated image files from the configured Orin folder? Cloud copies remain.'))action('delete');};$('deleteCloud').onclick=()=>{if(confirm('Permanently delete all PNG, JPEG and WebP images from Supabase images storage? This affects all viewers. Local originals remain; existing local files will not auto-upload again.'))action('delete_cloud');};$('clear').onclick=clearFeed;
 setInterval(poll,POLL_MS);setInterval(refreshControl,POLL_MS);buttons();refreshControl();
 </script></body></html>
